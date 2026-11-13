@@ -1,0 +1,10 @@
+.env
+.DS_Store
+.idea/
+.vscode/
+vendor/
+__pycache__/
+*.pyc
+
+# Arquivos de importacao privados
+storage/
