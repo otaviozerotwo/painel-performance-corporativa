@@ -1,29 +1,21 @@
 (() => {
   "use strict";
 
-  const alvo = document.getElementById("grafico-meta-realizado");
+  const canvas = document.getElementById("grafico-meta-realizado");
   const fonte = document.getElementById("dados-grafico");
-  if (!alvo || !fonte) return;
+  const estado = document.getElementById("estado-grafico");
+  const moldura = document.getElementById("grafico-container");
 
-  const NS = "http://www.w3.org/2000/svg";
-  const formatar = new Intl.NumberFormat("pt-BR", {
+  if (!canvas || !fonte || !estado || !moldura) return;
+
+  const formatarNumero = new Intl.NumberFormat("pt-BR", {
     maximumFractionDigits: 2,
   });
 
-  function elemento(nome, atributos = {}, texto = null) {
-    const no = document.createElementNS(NS, nome);
-    for (const [chave, valor] of Object.entries(atributos)) {
-      no.setAttribute(chave, String(valor));
-    }
-    if (texto !== null) no.textContent = String(texto);
-    return no;
-  }
-
-  function mensagem(texto) {
-    const p = document.createElement("p");
-    p.className = "muted";
-    p.textContent = texto;
-    alvo.replaceChildren(p);
+  function mostrarEstado(mensagem) {
+    estado.textContent = mensagem;
+    estado.hidden = false;
+    canvas.hidden = true;
   }
 
   let dados;
@@ -44,153 +36,192 @@
         item.realizado >= 0,
     );
   } catch (_erro) {
-    mensagem(
-      "Não foi possível exibir o gráfico. Consulte a tabela de resultados abaixo.",
+    mostrarEstado(
+      "Não foi possível montar o gráfico. Consulte os valores na tabela abaixo.",
     );
     return;
   }
 
   if (dados.length === 0) {
-    mensagem(
-      "Nenhum resultado para visualizar. Cadastre dados ou altere os filtros.",
+    mostrarEstado(
+      "Nenhum resultado para visualizar. Cadastre dados ou ajuste os filtros.",
     );
     return;
   }
 
-  // O servidor envia no máximo 12 linhas, mas impomos o limite também aqui.
-  dados = dados.slice(0, 12);
-
-  const largura = 1030;
-  const inicioBarras = 262;
-  const larguraBarras = 635;
-  const topo = 44;
-  const alturaLinha = 49;
-  const altura = topo + dados.length * alturaLinha + 28;
-  const maiorValor = Math.max(
-    1,
-    ...dados.flatMap((d) => [d.meta, d.realizado]),
-  );
-  // 14% de folga para exibir os números fora das barras sem cortes.
-  const maximo = maiorValor * 1.14;
-
-  const svg = elemento("svg", {
-    viewBox: `0 0 ${largura} ${altura}`,
-    width: "100%",
-    height: altura,
-    role: "img",
-    "aria-labelledby": "titulo-svg descricao-svg",
-    class: "grafico-svg",
-  });
-  svg.appendChild(
-    elemento("title", { id: "titulo-svg" }, "Gráfico Meta versus Realizado"),
-  );
-  svg.appendChild(
-    elemento(
-      "desc",
-      { id: "descricao-svg" },
-      `Comparação entre metas e resultados de ${dados.length} registro(s). ` +
-        "Os valores exatos estão na tabela HTML logo abaixo.",
-    ),
-  );
-
-  for (let passo = 0; passo <= 4; passo += 1) {
-    const x = inicioBarras + (larguraBarras * passo) / 4;
-    svg.appendChild(
-      elemento("line", {
-        x1: x,
-        y1: topo - 8,
-        x2: x,
-        y2: altura - 27,
-        class: "grafico-grade",
-      }),
+  if (typeof window.Chart !== "function") {
+    mostrarEstado(
+      "O gráfico não pôde ser carregado. Consulte os valores na tabela abaixo.",
     );
-    svg.appendChild(
-      elemento(
-        "text",
-        {
-          x,
-          y: topo - 18,
-          "text-anchor": "middle",
-          class: "grafico-marcacao",
-        },
-        formatar.format((maximo * passo) / 4),
-      ),
-    );
+    return;
   }
 
-  dados.forEach((dado, indice) => {
-    const y = topo + indice * alturaLinha;
-    const rotulo = `${dado.indicador} · ${dado.mes}`;
-    const curto = rotulo.length > 35 ? rotulo.slice(0, 32) + "…" : rotulo;
+  // Mantém o gráfico conciso; a tabela continua exibindo todos os resultados.
+  dados = dados.slice(0, 12);
+  const labels = dados.map((item) => `${item.indicador} · ${item.mes}`);
+  const corMeta =
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--meta")
+      .trim() || "#5265bc";
+  const corRealizado =
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--realizado")
+      .trim() || "#108b7e";
+  const prefereMovimentoReduzido = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
 
-    const texto = elemento(
-      "text",
-      {
-        x: 8,
-        y: y + 25,
-        class: "grafico-rotulo",
-      },
-      curto,
-    );
-    texto.appendChild(elemento("title", {}, rotulo));
-    svg.appendChild(texto);
+  moldura.style.setProperty(
+    "--grafico-altura",
+    `${Math.max(280, Math.min(520, dados.length * 36 + 76))}px`,
+  );
 
-    const pares = [
-      { valor: dado.meta, tipo: "Meta", classe: "barra-meta", posicao: y + 9 },
-      {
-        valor: dado.realizado,
-        tipo: "Realizado",
-        classe: "barra-realizado",
-        posicao: y + 27,
-      },
-    ];
+  const rotulosDeValor = {
+    id: "rotulosDeValor",
+    afterDatasetsDraw(grafico) {
+      const { ctx, chartArea, width } = grafico;
+      ctx.save();
+      ctx.font = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.textBaseline = "middle";
 
-    for (const par of pares) {
-      const comprimento = (par.valor / maximo) * larguraBarras;
-      const barra = elemento("rect", {
-        x: inicioBarras,
-        y: par.posicao,
-        width: Math.max(comprimento, 0),
-        height: 12,
-        rx: 3,
-        class: par.classe,
+      grafico.data.datasets.forEach((conjunto, indice) => {
+        if (!grafico.isDatasetVisible(indice)) return;
+
+        const meta = grafico.getDatasetMeta(indice);
+        meta.data.forEach((barra, ponto) => {
+          const valor = conjunto.data[ponto];
+          if (!Number.isFinite(valor) || barra.skip) return;
+
+          const texto = formatarNumero.format(valor);
+          const larguraTexto = ctx.measureText(texto).width;
+          const { x, y, base } = barra.getProps(["x", "y", "base"], true);
+          const larguraBarra = Math.abs(x - base);
+          const cabeNaBarra = larguraBarra >= larguraTexto + 18;
+
+          if (cabeNaBarra) {
+            ctx.fillStyle = "#ffffff";
+            ctx.textAlign = "right";
+            ctx.fillText(texto, x - 8, y);
+          } else {
+            ctx.fillStyle = "#34495f";
+            ctx.textAlign = "left";
+            const posicao = Math.min(x + 8, width - larguraTexto - 8);
+            if (posicao + larguraTexto <= chartArea.right + 48) {
+              ctx.fillText(texto, posicao, y);
+            }
+          }
+        });
       });
-      barra.appendChild(
-        elemento(
-          "title",
-          {},
-          `${rotulo} — ${par.tipo}: ${formatar.format(par.valor)}`,
-        ),
-      );
-      svg.appendChild(barra);
 
-      const posicaoValor = Math.min(
-        inicioBarras + comprimento + 8,
-        largura - 10,
-      );
-      svg.appendChild(
-        elemento(
-          "text",
+      ctx.restore();
+    },
+  };
+
+  try {
+    new window.Chart(canvas, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
           {
-            x: posicaoValor,
-            y: par.posicao + 10,
-            class: "grafico-valor",
+            label: "Meta",
+            data: dados.map((item) => item.meta),
+            backgroundColor: corMeta,
+            borderRadius: 6,
+            borderSkipped: false,
+            maxBarThickness: 17,
+            categoryPercentage: 0.72,
+            barPercentage: 0.82,
           },
-          formatar.format(par.valor),
-        ),
-      );
-    }
+          {
+            label: "Realizado",
+            data: dados.map((item) => item.realizado),
+            backgroundColor: corRealizado,
+            borderRadius: 6,
+            borderSkipped: false,
+            maxBarThickness: 17,
+            categoryPercentage: 0.72,
+            barPercentage: 0.82,
+          },
+        ],
+      },
+      plugins: [rotulosDeValor],
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        font: {
+          family: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        },
+        animation: {
+          duration: prefereMovimentoReduzido ? 0 : 220,
+          easing: "easeOutCubic",
+        },
+        interaction: {
+          mode: "index",
+          intersect: false,
+        },
+        layout: {
+          padding: { top: 5, right: 52, bottom: 2, left: 0 },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#102c40",
+            titleFont: { size: 12, weight: "600" },
+            bodyFont: { size: 12 },
+            padding: 11,
+            cornerRadius: 9,
+            displayColors: true,
+            boxPadding: 4,
+            callbacks: {
+              label(contexto) {
+                return `${contexto.dataset.label}: ${formatarNumero.format(contexto.parsed.x)}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            position: "top",
+            beginAtZero: true,
+            grace: "16%",
+            border: { display: false },
+            grid: { color: "rgba(91, 111, 132, 0.12)" },
+            ticks: {
+              maxTicksLimit: 5,
+              color: "#708196",
+              font: { size: 10 },
+              callback(valor) {
+                return formatarNumero.format(valor);
+              },
+            },
+          },
+          y: {
+            border: { display: false },
+            grid: { display: false },
+            ticks: {
+              autoSkip: false,
+              color: "#354b61",
+              padding: 8,
+              font: { size: 11, weight: "500" },
+              callback(_valor, indice) {
+                const rotulo = labels[indice] || "";
+                return rotulo.length > 34
+                  ? `${rotulo.slice(0, 31)}…`
+                  : rotulo;
+              },
+            },
+          },
+        },
+      },
+    });
 
-    svg.appendChild(
-      elemento("line", {
-        x1: 8,
-        y1: y + alturaLinha - 2,
-        x2: largura - 8,
-        y2: y + alturaLinha - 2,
-        class: "grafico-separador",
-      }),
+    estado.hidden = true;
+    canvas.hidden = false;
+  } catch (_erro) {
+    mostrarEstado(
+      "O gráfico não pôde ser exibido. Consulte os valores na tabela abaixo.",
     );
-  });
-
-  alvo.replaceChildren(svg);
+  }
 })();

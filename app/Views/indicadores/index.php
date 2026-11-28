@@ -12,9 +12,10 @@
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-<main>
-    <header class="topo">
+<main class="dashboard">
+    <header class="topo cabecalho-dashboard">
         <div>
+            <p class="eyebrow">Administração de dados</p>
             <h1>Painel de Performance Corporativa</h1>
             <p>PHP 8.2 + MySQL + MVC | Dados fictícios para estudo</p>
         </div>
@@ -33,8 +34,10 @@
         <div class="aviso sucesso" role="status">Meta e resultado mensal registrados com sucesso.</div>
     <?php endif; ?>
 
-    <section aria-labelledby="titulo-indicadores">
-        <h2 id="titulo-indicadores">Indicadores cadastrados (<?= count($indicadores) ?>)</h2>
+    <section class="bloco" aria-labelledby="titulo-indicadores">
+        <div class="linha-titulo">
+            <h2 id="titulo-indicadores">Indicadores cadastrados (<?= count($indicadores) ?>)</h2>
+        </div>
         <div class="table-wrap">
             <table>
                 <thead>
@@ -57,8 +60,10 @@
         </div>
     </section>
 
-    <section aria-labelledby="titulo-resultados">
-        <h2 id="titulo-resultados">Resultados mensais</h2>
+    <section class="bloco" aria-labelledby="titulo-resultados">
+        <div class="linha-titulo">
+            <h2 id="titulo-resultados">Resultados mensais</h2>
+        </div>
         <p class="muted">Cada indicador pode ter um resultado por mês. A variação é (realizado − meta) ÷ meta × 100; se a meta for 0, exibimos N/A.</p>
         <div class="table-wrap">
             <table>

@@ -18,12 +18,14 @@
     <meta name="description" content="Painel educacional para acompanhamento de metas e resultados mensais.">
     <title>Dashboard | Painel de Performance Corporativa</title>
     <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="/js/dashboard.js" defer></script>
 </head>
 <body>
 <main class="dashboard">
     <header class="topo cabecalho-dashboard">
         <div>
+            <p class="eyebrow">Acompanhamento corporativo</p>
             <h1>Painel de Performance Corporativa</h1>
             <p>Metas, resultados e evolução mensal</p>
         </div>
@@ -129,10 +131,17 @@
             </div>
         </div>
 
-        <div class="grafico-scroll">
-            <div id="grafico-meta-realizado" aria-live="polite">
-                <p class="muted">Preparando o gráfico em JavaScript...</p>
-            </div>
+        <div class="grafico-scroll" id="grafico-container">
+            <p class="estado-grafico muted" id="estado-grafico" role="status">
+                A comparação será exibida aqui. Os valores também estão disponíveis na tabela abaixo.
+            </p>
+            <canvas
+                id="grafico-meta-realizado"
+                role="img"
+                aria-label="Gráfico horizontal que compara meta e realizado por indicador e competência."
+                aria-describedby="descricao-grafico"
+            ></canvas>
+            <span class="sr-only" id="descricao-grafico">Os valores detalhados podem ser consultados na tabela de resultados mensais.</span>
         </div>
         
         <script type="application/json" id="dados-grafico"><?= $jsonGrafico ?></script>

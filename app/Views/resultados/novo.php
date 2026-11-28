@@ -14,8 +14,11 @@
 <body>
 <main class="form-page">
     <a href="/" class="voltar">← Voltar ao painel</a>
-    <h1>Registrar meta e resultado mensal</h1>
-    <p>Selecione o indicador, escolha o mês de referência e informe meta e realizado.</p>
+    <header class="intro-pagina">
+        <p class="eyebrow">Dados mensais</p>
+        <h1>Registrar meta e resultado mensal</h1>
+        <p>Selecione o indicador, escolha o mês de referência e informe meta e realizado.</p>
+    </header>
 
     <?php if ($erros !== []): ?>
         <div class="aviso erro" role="alert">
@@ -41,53 +44,61 @@
                 value="<?= escapar((string) $_SESSION['csrf_resultado']) ?>"
             >
 
-            <label for="indicador_id">Indicador *</label>
-            <select id="indicador_id" name="indicador_id" required>
-                <option value="">Selecione um indicador</option>
-                <?php foreach ($indicadores as $indicador): ?>
-                    <option
-                        value="<?= (int) $indicador['id'] ?>"
-                        <?= (string) $indicador['id'] === $valores['indicador_id'] ? 'selected' : '' ?>
-                    ><?= escapar((string) $indicador['nome']) ?></option>
-                <?php endforeach; ?>
-            </select>
+            <div class="campo-formulario">
+                <label for="indicador_id">Indicador *</label>
+                <select id="indicador_id" name="indicador_id" required>
+                    <option value="">Selecione um indicador</option>
+                    <?php foreach ($indicadores as $indicador): ?>
+                        <option
+                            value="<?= (int) $indicador['id'] ?>"
+                            <?= (string) $indicador['id'] === $valores['indicador_id'] ? 'selected' : '' ?>
+                        ><?= escapar((string) $indicador['nome']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-            <label for="competencia">Mês de referência *</label>
-            <input
-                type="month"
-                id="competencia"
-                name="competencia"
-                value="<?= escapar($valores['competencia']) ?>"
-                required
-            >
-            <p class="ajuda">Ex.: novembro/2026. O banco registra a competência como 2026-11-01.</p>
+            <div class="campo-formulario">
+                <label for="competencia">Mês de referência *</label>
+                <input
+                    type="month"
+                    id="competencia"
+                    name="competencia"
+                    value="<?= escapar($valores['competencia']) ?>"
+                    required
+                >
+                <p class="ajuda">Ex.: novembro/2026. O banco registra a competência como 2026-11-01.</p>
+            </div>
 
-            <label for="meta">Meta *</label>
-            <input
-                type="text"
-                inputmode="decimal"
-                id="meta"
-                name="meta"
-                maxlength="13"
-                placeholder="Ex.: 550 ou 550,50"
-                value="<?= escapar($valores['meta']) ?>"
-                required
-            >
+            <div class="campo-formulario">
+                <label for="meta">Meta *</label>
+                <input
+                    type="text"
+                    inputmode="decimal"
+                    id="meta"
+                    name="meta"
+                    maxlength="13"
+                    placeholder="Ex.: 550 ou 550,50"
+                    value="<?= escapar($valores['meta']) ?>"
+                    required
+                >
+            </div>
 
-            <label for="realizado">Realizado *</label>
-            <input
-                type="text"
-                inputmode="decimal"
-                id="realizado"
-                name="realizado"
-                maxlength="13"
-                placeholder="Ex.: 525 ou 525,50"
-                value="<?= escapar($valores['realizado']) ?>"
-                required
-            >
-            <p class="ajuda">Aceita ponto ou vírgula decimal (sem separadores de milhar). Os valores não podem ser negativos.</p>
+            <div class="campo-formulario">
+                <label for="realizado">Realizado *</label>
+                <input
+                    type="text"
+                    inputmode="decimal"
+                    id="realizado"
+                    name="realizado"
+                    maxlength="13"
+                    placeholder="Ex.: 525 ou 525,50"
+                    value="<?= escapar($valores['realizado']) ?>"
+                    required
+                >
+                <p class="ajuda">Aceita ponto ou vírgula decimal (sem separadores de milhar). Os valores não podem ser negativos.</p>
+            </div>
 
-            <div class="acoes">
+            <div class="acoes formulario-acoes">
                 <button type="submit" class="botao">Salvar resultado</button>
                 <a href="/" class="cancelar">Cancelar</a>
             </div>

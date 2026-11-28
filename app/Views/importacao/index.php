@@ -14,8 +14,11 @@
 <body>
 <main class="importacao-page">
     <a href="/" class="voltar">← Voltar ao dashboard</a>
-    <h1>Importar resultados por CSV</h1>
-    <p>Simule o recebimento mensal de resultados extraídos de outro sistema. Primeiro valide o arquivo; depois confirme a gravação.</p>
+    <header class="intro-pagina">
+        <p class="eyebrow">Entrada de dados</p>
+        <h1>Importar resultados por CSV</h1>
+        <p>Simule o recebimento mensal de resultados extraídos de outro sistema. Primeiro valide o arquivo; depois confirme a gravação.</p>
+    </header>
 
     <?php if (is_string($mensagem)): ?>
         <div class="aviso sucesso" role="status">
@@ -46,9 +49,11 @@
         
         <form class="formulario formulario-importacao" action="/?acao=validar-importacao" method="post" enctype="multipart/form-data" accept-charset="UTF-8">
             <input type="hidden" name="csrf_token" value="<?= escapar((string) $_SESSION['csrf_importacao']) ?>">
-            <label for="arquivo">Arquivo CSV</label>
-            <input id="arquivo" type="file" name="arquivo" accept=".csv,text/csv" required>
-            <div class="acoes">
+            <div class="campo-formulario">
+                <label for="arquivo">Arquivo CSV</label>
+                <input id="arquivo" type="file" name="arquivo" accept=".csv,text/csv" required>
+            </div>
+            <div class="acoes formulario-acoes">
                 <button type="submit" class="botao">Validar e visualizar prévia</button>
                 <span class="muted">Nenhum registro é gravado neste passo.</span>
             </div>
@@ -81,7 +86,7 @@
                 </tbody>
             </table>
         </div>
-        <form action="/?acao=confirmar-importacao" method="post" class="acoes confirmar-importacao">
+        <form action="/?acao=confirmar-importacao" method="post" class="acoes confirmar-importacao formulario-acoes">
             <input type="hidden" name="csrf_token" value="<?= escapar((string) $_SESSION['csrf_importacao']) ?>">
             <button class="botao" type="submit">Confirmar importação</button>
             <span class="muted">Em caso de erro ou conflito, a transação é revertida.</span>

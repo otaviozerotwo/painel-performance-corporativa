@@ -13,8 +13,11 @@
 <body>
 <main class="form-page">
     <a href="/" class="voltar">← Voltar ao painel</a>
-    <h1>Cadastrar indicador</h1>
-    <p>Defina o que você quer medir. Metas e resultados mensais são cadastrados separadamente no painel.</p>
+    <header class="intro-pagina">
+        <p class="eyebrow">Cadastro</p>
+        <h1>Cadastrar indicador</h1>
+        <p>Defina o que você quer medir. Metas e resultados mensais são cadastrados separadamente no painel.</p>
+    </header>
 
     <?php if ($erros !== []): ?>
         <div class="aviso erro" role="alert">
@@ -34,28 +37,32 @@
             value="<?= escapar((string) $_SESSION['csrf_token']) ?>"
         >
 
-        <label for="nome">Nome do indicador <span aria-hidden="true">*</span></label>
-        <input
-            id="nome"
-            name="nome"
-            type="text"
-            maxlength="120"
-            value="<?= escapar($valores['nome']) ?>"
-            placeholder="Ex.: Atendimentos finalizados"
-            autocomplete="off"
-            required
-        >
+        <div class="campo-formulario">
+            <label for="nome">Nome do indicador <span aria-hidden="true">*</span></label>
+            <input
+                id="nome"
+                name="nome"
+                type="text"
+                maxlength="120"
+                value="<?= escapar($valores['nome']) ?>"
+                placeholder="Ex.: Atendimentos finalizados"
+                autocomplete="off"
+                required
+            >
+        </div>
 
-        <label for="descricao">Descrição (opcional)</label>
-        <textarea
-            id="descricao"
-            name="descricao"
-            rows="4"
-            maxlength="255"
-            placeholder="Ex.: Quantidade mensal de atendimentos concluídos"
-        ><?= escapar($valores['descricao']) ?></textarea>
+        <div class="campo-formulario">
+            <label for="descricao">Descrição (opcional)</label>
+            <textarea
+                id="descricao"
+                name="descricao"
+                rows="4"
+                maxlength="255"
+                placeholder="Ex.: Quantidade mensal de atendimentos concluídos"
+            ><?= escapar($valores['descricao']) ?></textarea>
+        </div>
 
-        <div class="acoes">
+        <div class="acoes formulario-acoes">
             <button type="submit" class="botao">Salvar indicador</button>
             <a href="/" class="cancelar">Cancelar</a>
         </div>
